@@ -1,4 +1,4 @@
-﻿// 4D-BOY STUDIO - TypeScript type definitions (modular engine v2)
+// 4D-BOY STUDIO - TypeScript type definitions (modular engine v2)
 // The runtime engine uses plain JavaScript under src/ for maximum browser
 // compatibility. These types describe the cartridge format and engine API.
 

@@ -1,4 +1,4 @@
-﻿/* 4D-BOY STUDIO quick notes for the "vcoding" mode (modular engine v2)
+/* 4D-BOY STUDIO quick notes for the "vcoding" mode (modular engine v2)
  * The engine executes JavaScript hooks live.
  * Other language modes are saved as templates in the cartridge JSON.
  *

@@ -1,4 +1,4 @@
-﻿# 4D-BOY STUDIO (v2 — modular engine)
+# 4D-BOY STUDIO (v2 — modular engine)
 
 A Game Boy-style **modular 2D–4D game engine/editor** with triggers, AI bots & CPU enemies, a headless play tester, an SFX maker, a chiptune music tracker and AI generation helpers. Local web app — no server, no build step.
 
