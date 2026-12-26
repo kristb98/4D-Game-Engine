@@ -543,16 +543,38 @@ button { cursor: pointer; }
 .panel-bottom {
   margin-top: 10px;
   flex: none;
-  min-height: 170px;
-  max-height: 42vh;
+  height: 42vh;
+  min-height: 230px;
 }
 .panel-bottom .panel-body {
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.panel-bottom .tab-pane { display: none; }
+.panel-bottom .tab-pane.active {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
 }
-.tab-pane { display: none; }
-.tab-pane.active { display: block; }
+/* CODE tab: the editor fills the pane and scrolls internally (no resize
+   handle below a clipped fold, no wheel-trap between nested scrollers) */
+#tab-code.active {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#tab-code .code-toolbar { flex: none; }
+#tab-code .code-layout { flex: 1 1 auto; min-height: 0; }
+#tab-code .code-editor { height: 100%; min-height: 120px; resize: none; }
+#tab-code .code-ref { max-height: none; height: 100%; }
+/* CARTRIDGE tab: same treatment so the JSON preview fills and scrolls */
+#tab-cartridge.active { display: flex; flex-direction: column; overflow: hidden; }
+#tab-cartridge .code-toolbar { flex: none; }
+#tab-cartridge .code-editor { flex: 1 1 auto; height: auto; min-height: 120px; resize: none; }
 
 .code-toolbar {
   display: flex;
@@ -674,8 +696,11 @@ button { cursor: pointer; }
   .app { height: auto; overflow: visible; }
   .workspace { overflow: visible; }
   .panel-left, .panel-center, .panel-right { overflow: visible; }
-  .panel-bottom { max-height: none; }
+  .panel-bottom { height: auto; max-height: none; }
   .panel-bottom .panel-body { overflow: visible; }
+  .panel-bottom .tab-pane.active { overflow: visible; }
+  #tab-code.active { overflow: visible; }
+  #tab-code .code-editor { height: auto; min-height: 260px; }
   .workspace { grid-template-columns: 1fr; }
   .panel-left, .panel-right { order: 2; }
   .panel-center { order: 1; }

@@ -458,6 +458,22 @@
           label(sctx, 'OUCH!', W / 2 - 24, H / 2, 16);
         }
 
+        // trigger message toast (WHEN -> THEN "Show message")
+        var toast = ctx.state.toast;
+        if (toast && toast.text && ctx.state.time < toast.until) {
+          var txt = String(toast.text).slice(0, 44);
+          var tw = txt.length * 8 + 20;
+          var tx = Math.max(4, (W - tw) / 2);
+          sctx.fillStyle = GB.darkest;
+          sctx.globalAlpha = 0.78;
+          sctx.fillRect(tx, H - 66, tw, 26);
+          sctx.globalAlpha = 1;
+          sctx.strokeStyle = GB.light;
+          sctx.lineWidth = 1;
+          sctx.strokeRect(tx + 0.5, H - 65.5, tw - 1, 25);
+          label(sctx, txt, tx + 10, H - 47, 10, GB.lightest);
+        }
+
         if (ctx.state.mode === 'edit') {
           label(sctx, 'EDIT MODE - CLICK TO SELECT', 6, H - 6, 8);
         } else {

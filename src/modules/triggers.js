@@ -141,7 +141,10 @@
             say('destroyed ' + arg);
             break;
           }
-          case 'message': say(String(arg || '')); break;
+          case 'message':
+            say(String(arg || ''));
+            if (live) ctx.state.toast = { text: String(arg || ''), until: ctx.state.time + 3.5 };
+            break;
           case 'setGravity': world.gravity = ctx.num(arg, world.gravity); say('gravity=' + arg); break;
           case 'setSpeed': world.moveSpeed = ctx.num(arg, world.moveSpeed); say('speed=' + arg); break;
           case 'setJump': world.jumpVelocity = ctx.num(arg, world.jumpVelocity); say('jump=' + arg); break;
