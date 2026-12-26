@@ -1,10 +1,11 @@
 ﻿{
   "name": "4d-boy-studio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Game Boy-style 4D game engine/editor (local web project)",
+  "description": "Game Boy-style modular 2D-4D game engine/editor: modules, triggers, bots/CPU AI, play tester, SFX maker, music tracker, AI generator",
   "scripts": {
-    "validate": "node tools/validate-cartridge.js projects/hyper-4d-run.gb4d.json",
-    "check": "node tools/validate-cartridge.js"
+    "validate": "node validate-cartridge.js",
+    "check": "node validate-cartridge.js",
+    "syntax": "find src -name '*.js' -exec node --check {} +"
   }
 }

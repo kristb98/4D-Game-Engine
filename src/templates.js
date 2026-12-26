@@ -1,71 +1,63 @@
-﻿/* Code templates for 4D-BOY STUDIO */
+/* Code templates for 4D-BOY STUDIO (modular engine v2) */
 (function (global) {
   'use strict';
 
   var templates = {
     javascript:
-`// JavaScript (runs in 4D-BOY engine)
-// Hooks: onStart(game), onUpdate(game, dt), onCollision(game, a, b), onCollect(game, coin), onWin(game)
+`// JavaScript (runs live in the 4D-BOY modular engine)
+// Hooks: onStart, onUpdate, onCollision, onCollect, onWin, onDeath
 
 function onStart(game) {
-  game.log("HYPER 4D RUN loaded.");
-  game.log("Tip: rotate XW with Q/E to bring platforms into your W-slice.");
+  game.log("Cartridge loaded in " + game.dimension() + " mode.");
+  game.log("Modules: " + game.modules().map(m => m.name + (m.enabled ? "*" : "x")).join(", "));
 }
 
 function onUpdate(game, dt) {
-  // Example: subtle 4D pulse (commented out)
-  // if (game.time() > 2) game.rotateXW(Math.sin(game.time()) * 2 * dt);
+  // Example: slow-motion on a timer
+  // if (game.time() > 10) game.timeScale(0.5);
 
-  // Win check helper (engine also wins on goal touch)
-  var p = game.player();
-  if (p && p.x > 1180) {
-    // game.win("You reached the far edge!");
-  }
-}
-
-function onCollision(game, player, other) {
-  if (other.type === "hazard") {
-    game.log("Spike hit! Watch your W-slice.");
-  }
+  // Example: switch the whole game to 3D mid-run (triggers can do this too)
+  // if (game.time() > 15) game.setDimension("3d");
 }
 
 function onCollect(game, coin) {
-  game.log("Coin collected: " + coin.name);
-  // Reward: tiny W nudge to teach 4D movement
-  // game.shiftW(0.1);
+  game.log("Coin: " + coin.name);
+  // game.sfx().beep(880, 0.06);
+}
+
+function onCollision(game, player, other) {
+  if (other.type === "cpu") game.log("CPU contact: " + other.name);
+}
+
+function onDeath(game, reason) {
+  game.log("Died: " + reason);
 }
 
 function onWin(game) {
-  game.log("YOU WIN! You mastered 4D space.");
+  game.log("YOU WIN! Bots still running: " + game.bots().filter(b => !b.won).length);
 }
 `,
 
     typescript:
 `// TypeScript (type-safe template for 4D-BOY)
-// This mode is saved as source in the cartridge. Runtime execution uses JavaScript mode.
-// You can copy this into a TS project with src/types.ts.
+// Saved as source in the cartridge. Runtime execution uses JavaScript mode.
+// Pair with types.ts from this repo.
 
 import type { GameAPI, GameObject, Player } from "./types";
 
 export function onStart(game: GameAPI): void {
-  game.log("HYPER 4D RUN loaded (TypeScript template).");
+  game.log("Loaded (TypeScript template) in " + game.dimension() + " mode.");
 }
 
 export function onUpdate(game: GameAPI, dt: number): void {
   const p: Player = game.player();
-  if (p.x > 1180) {
-    // game.win("You made it!");
+  if (p.x > 600) {
+    // game.setDimension("3d");
   }
 }
 
 export function onCollect(game: GameAPI, coin: GameObject): void {
-  game.log(\`Coin collected: \${coin.name}\`);
-}
-
-export function onCollision(game: GameAPI, player: Player, other: GameObject): void {
-  if (other.type === "hazard") {
-    game.log("Hazard collision");
-  }
+  game.log(\`Coin: \${coin.name}\`);
 }
 `,
 
@@ -74,14 +66,13 @@ export function onCollision(game: GameAPI, player: Player, other: GameObject): v
 -- Saved in cartridge. Use JavaScript mode for live in-engine execution.
 
 function onStart(game)
-  game:log("HYPER 4D RUN loaded (Lua template)")
+  game:log("Loaded (Lua template), dimension: " .. game:dimension())
 end
 
 function onUpdate(game, dt)
   local p = game:player()
-  -- Rotate world in 4D when player reaches x
   if p.x > 600 then
-    -- game:rotateXW(15 * dt)
+    -- game:spawnBot("greedy")
   end
 end
 
@@ -95,13 +86,12 @@ end
 # Saved in cartridge. Use JavaScript mode for live in-engine execution.
 
 def on_start(game):
-    game.log("HYPER 4D RUN loaded (Python template)")
+    game.log(f"Loaded (Python template), dimension: {game.dimension()}")
 
 def on_update(game, dt):
     p = game.player()
-    # 4D rotation can reveal hidden platforms
     if p.x > 600:
-        # game.rotate_xw(15 * dt)
+        # game.set_dimension("3d")
         pass
 
 def on_collect(game, coin):
@@ -114,11 +104,11 @@ def on_collect(game, coin):
 
 using FourDBoy;
 
-public class Hyper4DRun : FourDBehaviour
+public class MyLevel : FourDBehaviour
 {
     void OnStart(GameAPI game)
     {
-        game.Log("HYPER 4D RUN loaded (C# template)");
+        game.Log("Loaded (C# template), dimension: " + game.Dimension());
     }
 
     void OnUpdate(GameAPI game, float dt)
@@ -126,7 +116,7 @@ public class Hyper4DRun : FourDBehaviour
         var p = game.Player();
         if (p.X > 600f)
         {
-            // game.RotateXW(15f * dt);
+            // game.SpawnBot("greedy");
         }
     }
 
@@ -142,13 +132,13 @@ public class Hyper4DRun : FourDBehaviour
 -- Saved in cartridge. Use JavaScript mode for live in-engine execution.
 
 local function onStart(game)
-    game:Log("HYPER 4D RUN loaded (Roblox Luau template)")
+    game:Log("Loaded (Roblox Luau template), dimension: " .. game:Dimension())
 end
 
 local function onUpdate(game, dt)
     local player = game:Player()
     if player.X > 600 then
-        -- game:RotateXW(15 * dt)
+        -- game:SpawnBot("cautious")
     end
 end
 
@@ -170,12 +160,12 @@ return {
 extends Node
 
 func on_start(game):
-    game.log("HYPER 4D RUN loaded (GDScript template)")
+    game.log("Loaded (GDScript template), dimension: %s" % game.dimension())
 
 func on_update(game, dt):
     var p = game.player()
     if p.x > 600:
-        # game.rotate_xw(15 * dt)
+        # game.set_dimension("4d")
         pass
 
 func on_collect(game, coin):

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>4D-BOY STUDIO — 4D Game Maker</title>
+  <title>4D-BOY STUDIO — Modular 4D Game Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2.1.0" />
 </head>
 <body>
   <div class="app" id="app">
@@ -20,11 +20,17 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">4D-BOY STUDIO</div>
-          <div class="brand-sub">GAME BOY-STYLE 4D GAME ENGINE</div>
+          <div class="brand-sub">MODULAR 2D–4D GAME ENGINE + BOTS + PLAY TESTER</div>
         </div>
       </div>
 
       <div class="top-controls">
+        <!-- DIMENSION SELECTOR -->
+        <div class="field">
+          <span>DIMENSIONS (2D → 4D)</span>
+          <div class="dim-switch" id="dimensionBtns"></div>
+          <div class="small muted dim-info" id="dimensionInfo">4D</div>
+        </div>
         <label class="field">
           <span>CARTRIDGE NAME</span>
           <input id="projectName" type="text" value="HYPER 4D RUN" maxlength="28" spellcheck="false" />
@@ -40,7 +46,7 @@
 
     <!-- MAIN WORKSPACE -->
     <div class="workspace">
-      <!-- LEFT: SCENE / HIERARCHY -->
+      <!-- LEFT: SCENE / HIERARCHY / DIMENSIONS / MODULES -->
       <aside class="panel panel-left">
         <div class="panel-head">
           <span class="panel-title">SCENE</span>
@@ -55,16 +61,22 @@
               <option value="hazard">Spike</option>
               <option value="goal">Goal</option>
               <option value="decor">Tesseract</option>
+              <option value="cpu">CPU Enemy (AI)</option>
+              <option value="bot">Bot Runner (AI)</option>
+              <option value="portal">W Portal</option>
             </select>
             <button id="btnAdd" class="btn btn-primary btn-small">+ ADD</button>
           </div>
 
           <div class="hierarchy" id="hierarchy"></div>
+        </div>
 
-          <div class="mini-help">
-            <div class="mini-help-title">4D COORDS</div>
-            <div class="mini-help-text">Every object has <b>X,Y,Z,W</b>. <b>W</b> is the 4th dimension. Objects collide only when their W-range overlaps the player's W-slice.</div>
-          </div>
+        <div class="panel-head panel-head-sub">
+          <span class="panel-title">MODULES</span>
+          <span class="panel-meta" id="moduleCount"></span>
+        </div>
+        <div class="panel-body">
+          <div class="modules-list" id="modulesList"></div>
         </div>
 
         <div class="panel-head panel-head-sub">
@@ -128,17 +140,17 @@
               </div>
               <div class="ab-buttons">
                 <div class="ab-row">
-                  <button class="round-btn" id="btnB" data-hold="KeyF" title="B: W-">B</button>
+                  <button class="round-btn" id="btnB" data-hold="KeyF" title="B: W-/Z-">B</button>
                   <button class="round-btn" id="btnA" data-hold="Space" title="A: Jump">A</button>
                 </div>
-                <div class="ab-labels"><span>W- (B)</span><span>JUMP (A)</span></div>
+                <div class="ab-labels"><span id="btnBLabel">W- (B)</span><span>JUMP (A)</span></div>
               </div>
             </div>
 
             <div class="gb-start-select">
               <div class="ss-group">
-                <button class="pill-btn" id="btnSelect" data-action="rotate" title="Rotate 4D">SELECT</button>
-                <span>ROTATE 4D</span>
+                <button class="pill-btn" id="btnSelect" title="Cycle dimension 2D→4D">SELECT</button>
+                <span>CYCLE DIM</span>
               </div>
               <div class="ss-group">
                 <button class="pill-btn" id="btnStart" title="Play/Pause">START</button>
@@ -159,8 +171,16 @@
               <button id="btnReset" class="btn">RESET</button>
               <span class="transport-sep"></span>
               <button id="btnStep" class="btn">STEP</button>
+              <button id="btnSpawnBot" class="btn" title="Spawn an AI bot runner while playing">+ BOT</button>
+              <button id="btnBotRace" class="btn" title="Spawn greedy + cautious + random bots">BOT RACE</button>
+              <select id="speedSel" class="input input-small" title="Time scale">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="2">2x</option>
+              </select>
             </div>
-            <div class="status-line" id="statusLine">READY. Build in 4D, then press PLAY.</div>
+            <div class="status-line" id="statusLine">READY. Build in 4D, then press PLAY — or run a PLAY TEST.</div>
           </div>
 
           <div class="viz-row">
@@ -170,18 +190,20 @@
               <div class="viz-caption">XW:<span id="rotXWVal">0</span>° ZW:<span id="rotZWVal">0</span>°</div>
             </div>
             <div class="viz-card viz-card-wide">
-              <div class="viz-title">W-SLICE / HITBOX VIEW</div>
+              <div class="viz-title">W-SLICE / DEPTH HITBOX VIEW</div>
               <canvas id="sliceCanvas" width="420" height="180"></canvas>
-              <div class="viz-caption">Yellow line = current W slice. Bars show each object's W range (4D thickness). Solid only on overlap.</div>
+              <div class="viz-caption">Yellow line = current W slice (4D) or Z depth (3D). Bars show each object's range. Solid only on overlap. Colored markers = bot slices.</div>
             </div>
             <div class="viz-card">
               <div class="viz-title">CONTROLS</div>
               <div class="controls-help">
                 <div><span class="key">←→ / A D</span> move</div>
                 <div><span class="key">SPACE / W / ↑</span> jump</div>
-                <div><span class="key">Q / E</span> rotate XW</div>
-                <div><span class="key">Z / C</span> rotate ZW</div>
-                <div><span class="key">R / F</span> W slice ±</div>
+                <div><span class="key">Q / E</span> rotate XW (4D)</div>
+                <div><span class="key">Z / C</span> rotate ZW (4D)</div>
+                <div><span class="key">R / F</span> W slice ± / Z depth ±</div>
+                <div><span class="key">SELECT</span> cycle 2D→4D</div>
+                <div><span class="key">⇧B / ⇧P</span> spawn bot / play test</div>
                 <div><span class="key">CLICK</span> select in scene</div>
               </div>
             </div>
@@ -204,11 +226,11 @@
         </div>
         <div class="panel-body">
           <div class="prop-grid">
+            <label class="prop" id="wSliceField"><span>W Slice</span><input id="setWSlice" type="number" step="0.1" class="input" /></label>
             <label class="prop"><span>Gravity</span><input id="setGravity" type="number" step="10" class="input" /></label>
             <label class="prop"><span>Move Spd</span><input id="setSpeed" type="number" step="10" class="input" /></label>
             <label class="prop"><span>Jump</span><input id="setJump" type="number" step="10" class="input" /></label>
             <label class="prop"><span>W Range</span><input id="setWRange" type="number" step="0.1" class="input" /></label>
-            <label class="prop"><span>W Slice</span><input id="setWSlice" type="number" step="0.1" class="input" /></label>
             <label class="prop"><span>Rot XW°</span><input id="setRotXW" type="number" step="1" class="input" /></label>
             <label class="prop"><span>Rot ZW°</span><input id="setRotZW" type="number" step="1" class="input" /></label>
             <label class="prop"><span>W Pull</span><input id="setWPull" type="number" step="0.05" class="input" /></label>
@@ -218,12 +240,15 @@
       </aside>
     </div>
 
-    <!-- BOTTOM: CODE / TRIGGERS / CONSOLE / ASSETS -->
+    <!-- BOTTOM: CODE / TRIGGERS / PLAYTEST / CONSOLE / CARTRIDGE -->
     <section class="panel panel-bottom">
       <div class="panel-head">
         <div class="tabs-inline">
           <button class="tab-btn active" data-tab="code">CODE</button>
           <button class="tab-btn" data-tab="triggers">TRIGGERS</button>
+          <button class="tab-btn" data-tab="playtest">PLAYTEST</button>
+          <button class="tab-btn" data-tab="ai">AI HELPER</button>
+          <button class="tab-btn" data-tab="audio">AUDIO</button>
           <button class="tab-btn" data-tab="console">CONSOLE</button>
           <button class="tab-btn" data-tab="cartridge">CARTRIDGE JSON</button>
         </div>
@@ -254,28 +279,26 @@
             <div class="code-ref">
               <div class="ref-title">ENGINE API</div>
               <pre class="ref-block">game.log(msg)
-game.player()
-game.objects()
-game.find(idOrName)
-game.setW(v)
-game.shiftW(d)
-game.rotateXW(deg)
-game.rotateZW(deg)
-game.spawn(type, props)
-game.destroy(id)
+game.time() / game.timeScale(v)
+game.dimension() / game.setDimension(m)
+game.modules() / game.toggleModule(n)
+game.player() / game.objects() / game.find(n)
+game.setW(v) / game.shiftW(d) / game.setZ(v)
+game.rotateXW(deg) / game.rotateZW(deg)
+game.spawn(type, props) / game.destroy(n)
 game.setProp(id, key, val)
-game.cameraFollow(true/false)
-game.win(text)
-game.lose(text)
+game.spawnBot(strategy) / game.bots()
+game.cpus() / game.playtest()
+game.sfx().beep(freq, dur)
+game.cameraFollow(b) / game.cameraShake(px)
+game.teleport(x, y) / game.addScore(n)
+game.win(text) / game.lose(text)
 
 // hooks (JS mode)
-onStart(game)
-onUpdate(game, dt)
-onCollision(game, a, b)
-onCollect(game, coin)
-onWin(game)</pre>
-              <div class="ref-title">4D NOTES</div>
-              <div class="ref-note">X,Y = screen space. Z = depth (visual). W = 4th dimension. Collision happens when W slices overlap.</div>
+onStart / onUpdate / onCollision
+onCollect / onWin / onDeath</pre>
+              <div class="ref-title">DIMENSIONS</div>
+              <div class="ref-note">2D: X/Y. 2.5D: +Z parallax. 3D: +Z collision (R/F walks depth). 4D: +W slices, Q/E rotate. SELECT cycles modes.</div>
             </div>
           </div>
         </div>
@@ -284,43 +307,68 @@ onWin(game)</pre>
         <div class="tab-pane" id="tab-triggers">
           <div class="code-toolbar">
             <label class="field field-inline"><span>WHEN</span>
-              <select id="trigWhen" class="input">
-                <option value="onStart">On Start</option>
-                <option value="onCoin">On Coin Collect</option>
-                <option value="onHitHazard">On Hit Hazard</option>
-                <option value="onReachX">On Reach X</option>
-                <option value="onReachY">On Reach Y</option>
-                <option value="onWSlice">On W Slice Near</option>
-                <option value="onTimer">On Timer (sec)</option>
-                <option value="onWin">On Win</option>
-              </select>
+              <select id="trigWhen" class="input"></select>
             </label>
             <label class="field field-inline"><span>VALUE</span><input id="trigValue" class="input" type="text" value="800" /></label>
             <label class="field field-inline"><span>THEN</span>
-              <select id="trigThen" class="input">
-                <option value="rotateXW">Rotate XW by</option>
-                <option value="rotateZW">Rotate ZW by</option>
-                <option value="setW">Set W Slice to</option>
-                <option value="shiftW">Shift W by</option>
-                <option value="spawn">Spawn type</option>
-                <option value="destroyType">Destroy type</option>
-                <option value="message">Show message</option>
-                <option value="setGravity">Set gravity</option>
-                <option value="win">Win level</option>
-              </select>
+              <select id="trigThen" class="input"></select>
             </label>
             <label class="field field-inline"><span>ARG</span><input id="trigArg" class="input" type="text" value="45" /></label>
             <button id="btnAddTrigger" class="btn btn-primary">+ ADD TRIGGER</button>
           </div>
           <div class="triggers-list" id="triggersList"></div>
-          <div class="small muted" style="margin-top:8px">Triggers are Geometry-Dash-style activators: when an event happens, do an action. They are saved in the cartridge JSON.</div>
+          <div class="small muted" style="margin-top:8px">Triggers are Geometry-Dash-style activators — including dimension switching, module toggling, bots, sfx, teleports and camera shake. They run for real inside play tests too.</div>
+        </div>
+
+        <!-- PLAYTEST TAB -->
+        <div class="tab-pane" id="tab-playtest">
+          <div class="code-toolbar">
+            <label class="field field-inline"><span>BOT</span>
+              <select id="ptStrategy" class="input">
+                <option value="greedy">Greedy bot</option>
+                <option value="cautious">Cautious bot</option>
+                <option value="random">Random bot</option>
+                <option value="all">All three (race)</option>
+              </select>
+            </label>
+            <label class="field field-inline"><span>SPEED</span>
+              <select id="ptSpeed" class="input">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="4">4x</option>
+                <option value="8" selected>8x</option>
+                <option value="16">16x</option>
+              </select>
+            </label>
+            <label class="field field-inline"><span>TIMEOUT s</span>
+              <input id="ptTimeout" class="input input-small" type="number" value="30" min="5" max="300" step="5" />
+            </label>
+            <button id="btnRunTest" class="btn btn-primary">▶ RUN TEST</button>
+            <button id="btnAbortTest" class="btn btn-danger">■ ABORT</button>
+            <div class="code-hint">Headless: the bot plays the cartridge (triggers, movers, CPU enemies live) and reports solvability, coin coverage and stuck points.</div>
+          </div>
+          <div id="ptLive" style="display:none">
+            <div class="pt-progress-wrap"><div class="pt-progress" id="ptProgressBar"></div></div>
+            <div class="small muted" id="ptLiveStats">sim 0.0s</div>
+          </div>
+          <div class="pt-report" id="ptReport"></div>
+        </div>
+
+        <!-- AI HELPER TAB -->
+        <div class="tab-pane" id="tab-ai">
+          <div class="small muted" style="padding:6px 2px">Loading AI helper…</div>
+        </div>
+
+        <!-- AUDIO TAB -->
+        <div class="tab-pane" id="tab-audio">
+          <div class="small muted" style="padding:6px 2px">Loading audio studio…</div>
         </div>
 
         <!-- CONSOLE TAB -->
         <div class="tab-pane" id="tab-console">
           <div class="code-toolbar">
             <button id="btnClearConsole" class="btn">CLEAR</button>
-            <span class="small muted">Engine logs, script output, collision/debug messages.</span>
+            <span class="small muted">Engine logs, script output, bot/CPU/play-test messages.</span>
           </div>
           <div class="console" id="console"></div>
         </div>
@@ -330,7 +378,7 @@ onWin(game)</pre>
           <div class="code-toolbar">
             <button id="btnRefreshJson" class="btn">REFRESH</button>
             <button id="btnCopyJson" class="btn">COPY JSON</button>
-            <span class="small muted">This is the save format. Export creates this as a .gb4d.json file (includes code + triggers + scene).</span>
+            <span class="small muted">Save format v2: scene + triggers + code + dimension + module states.</span>
           </div>
           <textarea id="jsonPreview" class="code-editor code-editor-json" spellcheck="false" readonly></textarea>
         </div>
@@ -338,14 +386,30 @@ onWin(game)</pre>
     </section>
 
     <footer class="footer">
-      <div>4D-BOY STUDIO — local project (HTML/CSS/JS/TS/JSON/tools). No server needed.</div>
+      <div>4D-BOY STUDIO — modular engine (core + modules). No server needed.</div>
       <div id="autosaveStatus">autosave: ready</div>
     </footer>
   </div>
 
-  <script src="src/math4d.js"></script>
-  <script src="src/templates.js"></script>
-  <script src="src/engine.js"></script>
+  <!-- CORE -->
+  <script src="src/core/ns.js?v=2.1.0"></script>
+  <script src="src/core/math4d.js?v=2.1.0"></script>
+  <script src="src/core/dimensions.js?v=2.1.0"></script>
+  <!-- MODULES -->
+  <script src="src/modules/world.js?v=2.1.0"></script>
+  <script src="src/modules/entities.js?v=2.1.0"></script>
+  <script src="src/modules/sfx.js?v=2.1.0"></script>
+  <script src="src/modules/physics.js?v=2.1.0"></script>
+  <script src="src/modules/ai.js?v=2.1.0"></script>
+  <script src="src/modules/triggers.js?v=2.1.0"></script>
+  <script src="src/modules/scripting.js?v=2.1.0"></script>
+  <script src="src/modules/playtest.js?v=2.1.0"></script>
+  <script src="src/modules/audio.js?v=2.1.0"></script>
+  <script src="src/modules/procgen.js?v=2.1.0"></script>
+  <script src="src/modules/renderer.js?v=2.1.0"></script>
+  <script src="src/modules/ui.js?v=2.1.0"></script>
+  <!-- TEMPLATES + ENGINE BOOT -->
+  <script src="src/templates.js?v=2.1.0"></script>
+  <script src="src/engine.js?v=2.1.0"></script>
 </body>
 </html>
-
