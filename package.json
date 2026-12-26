@@ -1,0 +1,10 @@
+﻿{
+  "name": "4d-boy-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Game Boy-style 4D game engine/editor (local web project)",
+  "scripts": {
+    "validate": "node tools/validate-cartridge.js projects/hyper-4d-run.gb4d.json",
+    "check": "node tools/validate-cartridge.js"
+  }
+}

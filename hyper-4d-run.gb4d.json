@@ -1,0 +1,61 @@
+﻿{
+  "format": "4d-boy-cartridge",
+  "version": 1,
+  "name": "HYPER 4D RUN",
+  "createdAt": "2026-12-25T00:00:00.000Z",
+  "world": {
+    "gravity": 1500,
+    "moveSpeed": 220,
+    "jumpVelocity": 620,
+    "wRange": 2,
+    "wSlice": 0,
+    "rotXW": 0,
+    "rotZW": 0,
+    "wPull": 0.65,
+    "cameraFollow": true
+  },
+  "player": {
+    "x": 60,
+    "y": 280,
+    "z": 0,
+    "w": 0,
+    "width": 24,
+    "height": 24,
+    "wSize": 0.7,
+    "vx": 0,
+    "vy": 0,
+    "onGround": false,
+    "facing": 1,
+    "alive": true
+  },
+  "objects": [
+    {"id":"g1","name":"Ground A","type":"platform","x":0,"y":340,"z":0,"w":0,"width":320,"height":32,"wSize":1.2,"solid":true,"color":"#306230"},
+    {"id":"g2","name":"Ground B","type":"platform","x":360,"y":340,"z":0,"w":0,"width":240,"height":32,"wSize":1.2,"solid":true,"color":"#306230"},
+    {"id":"g3","name":"Ground C","type":"platform","x":700,"y":340,"z":0,"w":0,"width":360,"height":32,"wSize":1.2,"solid":true,"color":"#306230"},
+    {"id":"p1","name":"Float 1","type":"platform","x":240,"y":270,"z":0,"w":0.8,"width":96,"height":20,"wSize":0.45,"solid":true,"color":"#306230"},
+    {"id":"p2","name":"Float 2","type":"platform","x":430,"y":230,"z":0,"w":-0.8,"width":96,"height":20,"wSize":0.45,"solid":true,"color":"#306230"},
+    {"id":"p3","name":"Float 3","type":"platform","x":600,"y":190,"z":0,"w":0.8,"width":96,"height":20,"wSize":0.45,"solid":true,"color":"#306230"},
+    {"id":"m1","name":"Bridge 4D","type":"mover","x":300,"y":300,"z":0,"w":0,"width":72,"height":16,"wSize":0.45,"solid":true,"color":"#306230","move":{"axis":"w","from":-1,"to":1,"speed":0.8,"phase":0}},
+    {"id":"m2","name":"Lift 4D","type":"mover","x":760,"y":280,"z":0,"w":0.5,"width":72,"height":16,"wSize":0.45,"solid":true,"color":"#306230","move":{"axis":"y","from":180,"to":300,"speed":1.2,"phase":0}},
+    {"id":"c1","name":"Coin 1","type":"coin","x":140,"y":300,"z":0,"w":0,"width":16,"height":16,"wSize":0.5,"solid":false,"color":"#8bac0f","collected":false},
+    {"id":"c2","name":"Coin 2","type":"coin","x":268,"y":232,"z":0,"w":0.8,"width":16,"height":16,"wSize":0.45,"solid":false,"color":"#8bac0f","collected":false},
+    {"id":"c3","name":"Coin 3","type":"coin","x":458,"y":192,"z":0,"w":-0.8,"width":16,"height":16,"wSize":0.45,"solid":false,"color":"#8bac0f","collected":false},
+    {"id":"c4","name":"Coin 4","type":"coin","x":628,"y":152,"z":0,"w":0.8,"width":16,"height":16,"wSize":0.45,"solid":false,"color":"#8bac0f","collected":false},
+    {"id":"c5","name":"Coin 5","type":"coin","x":820,"y":300,"z":0,"w":0,"width":16,"height":16,"wSize":0.5,"solid":false,"color":"#8bac0f","collected":false},
+    {"id":"h1","name":"Spike A","type":"hazard","x":500,"y":324,"z":0,"w":0,"width":64,"height":16,"wSize":0.8,"solid":false,"color":"#0f380f"},
+    {"id":"h2","name":"Spike B","type":"hazard","x":640,"y":324,"z":0,"w":-0.8,"width":48,"height":16,"wSize":0.45,"solid":false,"color":"#0f380f"},
+    {"id":"d1","name":"Tesseract","type":"decor","x":900,"y":250,"z":0,"w":0.5,"width":48,"height":48,"wSize":0.8,"solid":false,"color":"#306230"},
+    {"id":"goal","name":"Goal Gate","type":"goal","x":980,"y":276,"z":0,"w":0,"width":32,"height":64,"wSize":0.8,"solid":false,"color":"#9bbc0f"}
+  ],
+  "triggers": [
+    {"id":"t1","enabled":true,"when":"onStart","value":"","then":"message","arg":"Use Q/E to rotate 4D. R/F shifts W slice."},
+    {"id":"t2","enabled":true,"when":"onReachX","value":"400","then":"rotateXW","arg":"25"},
+    {"id":"t3","enabled":true,"when":"onCoin","value":"","then":"message","arg":"Nice! Coins can exist in different W layers."},
+    {"id":"t4","enabled":true,"when":"onWSlice","value":"0.8","then":"message","arg":"You shifted into W +0.8. New platforms are solid!"},
+    {"id":"t5","enabled":true,"when":"onWin","value":"","then":"message","arg":"Cartridge cleared! Export your .gb4d.json to share."}
+  ],
+  "code": {
+    "language": "javascript",
+    "source": "// JavaScript (runs in 4D-BOY engine)\n// Hooks: onStart(game), onUpdate(game, dt), onCollision(game, a, b), onCollect(game, coin), onWin(game)\n\nfunction onStart(game) {\n  game.log(\"HYPER 4D RUN loaded.\");\n  game.log(\"Tip: rotate XW with Q/E to bring platforms into your W-slice.\");\n}\n\nfunction onUpdate(game, dt) {\n  // Example: subtle 4D pulse (commented out)\n  // if (game.time() > 2) game.rotateXW(Math.sin(game.time()) * 2 * dt);\n}\n\nfunction onCollision(game, player, other) {\n  if (other.type === \"hazard\") {\n    game.log(\"Spike hit! Watch your W-slice.\");\n  }\n}\n\nfunction onCollect(game, coin) {\n  game.log(\"Coin collected: \" + coin.name);\n}\n\nfunction onWin(game) {\n  game.log(\"YOU WIN! You mastered 4D space.\");\n}\n"
+  }
+}

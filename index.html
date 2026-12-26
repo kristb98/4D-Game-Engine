@@ -1,0 +1,351 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4D-BOY STUDIO — 4D Game Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-cart">
+          <div class="cart-notch"></div>
+          <div class="cart-label">4D</div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">4D-BOY STUDIO</div>
+          <div class="brand-sub">GAME BOY-STYLE 4D GAME ENGINE</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <label class="field">
+          <span>CARTRIDGE NAME</span>
+          <input id="projectName" type="text" value="HYPER 4D RUN" maxlength="28" spellcheck="false" />
+        </label>
+        <div class="top-buttons">
+          <button id="btnNew" class="btn">NEW</button>
+          <button id="btnLoad" class="btn">LOAD CART</button>
+          <button id="btnSave" class="btn btn-primary">EXPORT CART</button>
+          <input id="fileInput" type="file" accept=".json,.gb4d,.gb4d.json" hidden />
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT: SCENE / HIERARCHY -->
+      <aside class="panel panel-left">
+        <div class="panel-head">
+          <span class="panel-title">SCENE</span>
+          <span class="panel-meta" id="sceneCount">0</span>
+        </div>
+        <div class="panel-body">
+          <div class="row">
+            <select id="addType" class="input">
+              <option value="platform">Platform</option>
+              <option value="mover">Mover (4D)</option>
+              <option value="coin">Coin</option>
+              <option value="hazard">Spike</option>
+              <option value="goal">Goal</option>
+              <option value="decor">Tesseract</option>
+            </select>
+            <button id="btnAdd" class="btn btn-primary btn-small">+ ADD</button>
+          </div>
+
+          <div class="hierarchy" id="hierarchy"></div>
+
+          <div class="mini-help">
+            <div class="mini-help-title">4D COORDS</div>
+            <div class="mini-help-text">Every object has <b>X,Y,Z,W</b>. <b>W</b> is the 4th dimension. Objects collide only when their W-range overlaps the player's W-slice.</div>
+          </div>
+        </div>
+
+        <div class="panel-head panel-head-sub">
+          <span class="panel-title">W LAYERS</span>
+        </div>
+        <div class="panel-body">
+          <div class="w-lanes" id="wLanes">
+            <div class="w-lane"><span class="w-lane-label">W +1</span><div class="w-lane-bar"><div class="w-lane-fill" id="laneP1"></div></div></div>
+            <div class="w-lane"><span class="w-lane-label">W  0</span><div class="w-lane-bar"><div class="w-lane-fill" id="lane0"></div></div></div>
+            <div class="w-lane"><span class="w-lane-label">W -1</span><div class="w-lane-bar"><div class="w-lane-fill" id="laneN1"></div></div></div>
+          </div>
+          <div class="small muted center" id="wSliceReadout">slice: 0.00</div>
+        </div>
+      </aside>
+
+      <!-- CENTER: GAME BOY / VIEWPORT -->
+      <main class="panel panel-center">
+        <div class="panel-head">
+          <div class="tabs-inline">
+            <button class="tab-btn active" data-view="game">GAME</button>
+            <button class="tab-btn" data-view="scene">SCENE</button>
+            <button class="tab-btn" data-view="split">SPLIT</button>
+          </div>
+          <div class="panel-meta">
+            <label class="check-inline"><input type="checkbox" id="chkHitboxes" checked /> HITBOXES</label>
+            <label class="check-inline"><input type="checkbox" id="chkGrid" checked /> GRID</label>
+            <label class="check-inline"><input type="checkbox" id="chkGhosts" checked /> 4D GHOSTS</label>
+          </div>
+        </div>
+
+        <div class="viewport-shell">
+          <div class="gameboy">
+            <div class="gb-top">
+              <span class="gb-top-text">DOT MATRIX WITH STEREO SOUND</span>
+              <div class="gb-battery">
+                <span class="gb-led" id="powerLed"></span>
+                <span>BATTERY</span>
+              </div>
+            </div>
+
+            <div class="gb-screen-frame">
+              <div class="gb-screen-inner">
+                <canvas id="screen" width="480" height="432"></canvas>
+              </div>
+              <div class="gb-screen-label">
+                <span class="gb-brand">Nintendo</span>
+                <span class="gb-product">4D-BOY</span>
+                <span class="gb-tm">TM</span>
+              </div>
+            </div>
+
+            <div class="gb-controls">
+              <div class="dpad">
+                <div class="dpad-pad">
+                  <button class="dpad-btn up" data-hold="ArrowUp" aria-label="Up">▲</button>
+                  <button class="dpad-btn left" data-hold="ArrowLeft" aria-label="Left">◀</button>
+                  <div class="dpad-center"></div>
+                  <button class="dpad-btn right" data-hold="ArrowRight" aria-label="Right">▶</button>
+                  <button class="dpad-btn down" data-hold="ArrowDown" aria-label="Down">▼</button>
+                </div>
+              </div>
+              <div class="ab-buttons">
+                <div class="ab-row">
+                  <button class="round-btn" id="btnB" data-hold="KeyF" title="B: W-">B</button>
+                  <button class="round-btn" id="btnA" data-hold="Space" title="A: Jump">A</button>
+                </div>
+                <div class="ab-labels"><span>W- (B)</span><span>JUMP (A)</span></div>
+              </div>
+            </div>
+
+            <div class="gb-start-select">
+              <div class="ss-group">
+                <button class="pill-btn" id="btnSelect" data-action="rotate" title="Rotate 4D">SELECT</button>
+                <span>ROTATE 4D</span>
+              </div>
+              <div class="ss-group">
+                <button class="pill-btn" id="btnStart" title="Play/Pause">START</button>
+                <span>PLAY/PAUSE</span>
+              </div>
+            </div>
+
+            <div class="gb-speaker" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="under-screen">
+            <div class="transport">
+              <button id="btnPlay" class="btn btn-primary">▶ PLAY</button>
+              <button id="btnPause" class="btn">PAUSE</button>
+              <button id="btnStop" class="btn">■ STOP</button>
+              <button id="btnReset" class="btn">RESET</button>
+              <span class="transport-sep"></span>
+              <button id="btnStep" class="btn">STEP</button>
+            </div>
+            <div class="status-line" id="statusLine">READY. Build in 4D, then press PLAY.</div>
+          </div>
+
+          <div class="viz-row">
+            <div class="viz-card">
+              <div class="viz-title">4D TESSERACT (LIVE)</div>
+              <canvas id="tesseractCanvas" width="220" height="180"></canvas>
+              <div class="viz-caption">XW:<span id="rotXWVal">0</span>° ZW:<span id="rotZWVal">0</span>°</div>
+            </div>
+            <div class="viz-card viz-card-wide">
+              <div class="viz-title">W-SLICE / HITBOX VIEW</div>
+              <canvas id="sliceCanvas" width="420" height="180"></canvas>
+              <div class="viz-caption">Yellow line = current W slice. Bars show each object's W range (4D thickness). Solid only on overlap.</div>
+            </div>
+            <div class="viz-card">
+              <div class="viz-title">CONTROLS</div>
+              <div class="controls-help">
+                <div><span class="key">←→ / A D</span> move</div>
+                <div><span class="key">SPACE / W / ↑</span> jump</div>
+                <div><span class="key">Q / E</span> rotate XW</div>
+                <div><span class="key">Z / C</span> rotate ZW</div>
+                <div><span class="key">R / F</span> W slice ±</div>
+                <div><span class="key">CLICK</span> select in scene</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT: INSPECTOR -->
+      <aside class="panel panel-right">
+        <div class="panel-head">
+          <span class="panel-title">INSPECTOR</span>
+          <span class="panel-meta" id="inspectorId">none</span>
+        </div>
+        <div class="panel-body" id="inspector">
+          <div class="muted">Select an object to edit its properties.</div>
+        </div>
+
+        <div class="panel-head panel-head-sub">
+          <span class="panel-title">WORLD / 4D</span>
+        </div>
+        <div class="panel-body">
+          <div class="prop-grid">
+            <label class="prop"><span>Gravity</span><input id="setGravity" type="number" step="10" class="input" /></label>
+            <label class="prop"><span>Move Spd</span><input id="setSpeed" type="number" step="10" class="input" /></label>
+            <label class="prop"><span>Jump</span><input id="setJump" type="number" step="10" class="input" /></label>
+            <label class="prop"><span>W Range</span><input id="setWRange" type="number" step="0.1" class="input" /></label>
+            <label class="prop"><span>W Slice</span><input id="setWSlice" type="number" step="0.1" class="input" /></label>
+            <label class="prop"><span>Rot XW°</span><input id="setRotXW" type="number" step="1" class="input" /></label>
+            <label class="prop"><span>Rot ZW°</span><input id="setRotZW" type="number" step="1" class="input" /></label>
+            <label class="prop"><span>W Pull</span><input id="setWPull" type="number" step="0.05" class="input" /></label>
+          </div>
+          <p class="small muted" style="margin-top:8px">W Pull makes XW rotation physically pull platforms into the active W slice (real 4D platforming). Set to 0 for visual-only rotation.</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM: CODE / TRIGGERS / CONSOLE / ASSETS -->
+    <section class="panel panel-bottom">
+      <div class="panel-head">
+        <div class="tabs-inline">
+          <button class="tab-btn active" data-tab="code">CODE</button>
+          <button class="tab-btn" data-tab="triggers">TRIGGERS</button>
+          <button class="tab-btn" data-tab="console">CONSOLE</button>
+          <button class="tab-btn" data-tab="cartridge">CARTRIDGE JSON</button>
+        </div>
+        <div class="panel-meta" id="bottomMeta">script.js (runs in engine)</div>
+      </div>
+      <div class="panel-body">
+        <!-- CODE TAB -->
+        <div class="tab-pane active" id="tab-code">
+          <div class="code-toolbar">
+            <label class="field field-inline">
+              <span>LANG / MODE</span>
+              <select id="codeLang" class="input">
+                <option value="javascript">JavaScript (runs)</option>
+                <option value="typescript">TypeScript (types/template)</option>
+                <option value="lua">Lua (template)</option>
+                <option value="python">Python (template)</option>
+                <option value="csharp">C# Unity-style (template)</option>
+                <option value="roblox">Roblox Luau (template)</option>
+                <option value="gdscript">GDScript (template)</option>
+              </select>
+            </label>
+            <button id="btnApplyCode" class="btn btn-primary">APPLY / COMPILE</button>
+            <button id="btnResetCode" class="btn">RESET TEMPLATE</button>
+            <div class="code-hint">JS runs live. Other modes are saved in the cartridge as source templates.</div>
+          </div>
+          <div class="code-layout">
+            <textarea id="codeEditor" class="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            <div class="code-ref">
+              <div class="ref-title">ENGINE API</div>
+              <pre class="ref-block">game.log(msg)
+game.player()
+game.objects()
+game.find(idOrName)
+game.setW(v)
+game.shiftW(d)
+game.rotateXW(deg)
+game.rotateZW(deg)
+game.spawn(type, props)
+game.destroy(id)
+game.setProp(id, key, val)
+game.cameraFollow(true/false)
+game.win(text)
+game.lose(text)
+
+// hooks (JS mode)
+onStart(game)
+onUpdate(game, dt)
+onCollision(game, a, b)
+onCollect(game, coin)
+onWin(game)</pre>
+              <div class="ref-title">4D NOTES</div>
+              <div class="ref-note">X,Y = screen space. Z = depth (visual). W = 4th dimension. Collision happens when W slices overlap.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRIGGERS TAB -->
+        <div class="tab-pane" id="tab-triggers">
+          <div class="code-toolbar">
+            <label class="field field-inline"><span>WHEN</span>
+              <select id="trigWhen" class="input">
+                <option value="onStart">On Start</option>
+                <option value="onCoin">On Coin Collect</option>
+                <option value="onHitHazard">On Hit Hazard</option>
+                <option value="onReachX">On Reach X</option>
+                <option value="onReachY">On Reach Y</option>
+                <option value="onWSlice">On W Slice Near</option>
+                <option value="onTimer">On Timer (sec)</option>
+                <option value="onWin">On Win</option>
+              </select>
+            </label>
+            <label class="field field-inline"><span>VALUE</span><input id="trigValue" class="input" type="text" value="800" /></label>
+            <label class="field field-inline"><span>THEN</span>
+              <select id="trigThen" class="input">
+                <option value="rotateXW">Rotate XW by</option>
+                <option value="rotateZW">Rotate ZW by</option>
+                <option value="setW">Set W Slice to</option>
+                <option value="shiftW">Shift W by</option>
+                <option value="spawn">Spawn type</option>
+                <option value="destroyType">Destroy type</option>
+                <option value="message">Show message</option>
+                <option value="setGravity">Set gravity</option>
+                <option value="win">Win level</option>
+              </select>
+            </label>
+            <label class="field field-inline"><span>ARG</span><input id="trigArg" class="input" type="text" value="45" /></label>
+            <button id="btnAddTrigger" class="btn btn-primary">+ ADD TRIGGER</button>
+          </div>
+          <div class="triggers-list" id="triggersList"></div>
+          <div class="small muted" style="margin-top:8px">Triggers are Geometry-Dash-style activators: when an event happens, do an action. They are saved in the cartridge JSON.</div>
+        </div>
+
+        <!-- CONSOLE TAB -->
+        <div class="tab-pane" id="tab-console">
+          <div class="code-toolbar">
+            <button id="btnClearConsole" class="btn">CLEAR</button>
+            <span class="small muted">Engine logs, script output, collision/debug messages.</span>
+          </div>
+          <div class="console" id="console"></div>
+        </div>
+
+        <!-- CARTRIDGE TAB -->
+        <div class="tab-pane" id="tab-cartridge">
+          <div class="code-toolbar">
+            <button id="btnRefreshJson" class="btn">REFRESH</button>
+            <button id="btnCopyJson" class="btn">COPY JSON</button>
+            <span class="small muted">This is the save format. Export creates this as a .gb4d.json file (includes code + triggers + scene).</span>
+          </div>
+          <textarea id="jsonPreview" class="code-editor code-editor-json" spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>4D-BOY STUDIO — local project (HTML/CSS/JS/TS/JSON/tools). No server needed.</div>
+      <div id="autosaveStatus">autosave: ready</div>
+    </footer>
+  </div>
+
+  <script src="src/math4d.js"></script>
+  <script src="src/templates.js"></script>
+  <script src="src/engine.js"></script>
+</body>
+</html>
+
