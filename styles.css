@@ -826,3 +826,28 @@ button { cursor: pointer; }
 .h-icon.cpu { background: #8a4a5a; border-radius: 50% 50% 4px 4px; }
 .h-icon.bot { background: #4a6a9a; }
 .h-icon.portal { background: #8b1d5c; border-radius: 50%; }
+
+/* Museum badge — links back to the portfolio */
+.museum-btn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  background: #131110;
+  border: 2px solid #555854;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.museum-btn:hover,
+.museum-btn:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.museum-btn img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  border-radius: 6px;
+}
